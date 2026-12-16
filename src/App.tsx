@@ -12,7 +12,6 @@ import { StackSection } from './components/StackSection';
 
 export function App() {
   const [activeSection, setActiveSection] = useState<NavSectionId>('intro');
-  const [fxEnabled, setFxEnabled] = useState(true);
 
   useEffect(() => {
     const ids: NavSectionId[] = [
@@ -60,22 +59,18 @@ export function App() {
           className="bg-editorial-grid pointer-events-none fixed inset-0 -z-20 opacity-65"
         />
 
-        <PointerField fxEnabled={fxEnabled} />
-        <ClickShockwave fxEnabled={fxEnabled} />
+        <PointerField />
+        <ClickShockwave />
 
-        <Navbar
-          activeSection={activeSection}
-          fxEnabled={fxEnabled}
-          onToggleFx={() => setFxEnabled((prev) => !prev)}
-        />
+        <Navbar activeSection={activeSection} />
 
         <main id="main-content" tabIndex={-1} className="relative z-20 outline-none">
-          <HeroSection fxEnabled={fxEnabled} />
+          <HeroSection />
           <IdentitySection />
           <CraftSection />
           <StackSection />
           <ProjectsSection />
-          <ContactSection fxEnabled={fxEnabled} />
+          <ContactSection />
         </main>
 
         <Footer />

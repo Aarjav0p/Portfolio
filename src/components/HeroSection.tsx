@@ -11,11 +11,7 @@ import { PROFILE } from '../data/portfolio';
 import { GitHubIcon, LeetCodeIcon, LinkedInIcon } from './BrandIcons';
 import { MagneticLink, SectionRule } from './MotionPrimitives';
 
-interface HeroSectionProps {
-  fxEnabled: boolean;
-}
-
-export function HeroSection({ fxEnabled }: HeroSectionProps) {
+export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const coordRef = useRef<HTMLSpanElement>(null);
   const prefersReduced = useReducedMotion();
@@ -30,7 +26,7 @@ export function HeroSection({ fxEnabled }: HeroSectionProps) {
 
   // Live pointer coordinate HUD (DOM mutation inside frame.read avoids React re-renders)
   useEffect(() => {
-    if (!fxEnabled || prefersReduced) return;
+    if (prefersReduced) return;
     const handleMove = (event: PointerEvent) => {
       const { clientX, clientY } = event;
       frame.read(() => {
@@ -41,7 +37,7 @@ export function HeroSection({ fxEnabled }: HeroSectionProps) {
     };
     window.addEventListener('pointermove', handleMove, { passive: true });
     return () => window.removeEventListener('pointermove', handleMove);
-  }, [fxEnabled, prefersReduced]);
+  }, [prefersReduced]);
 
   const firstNameWords = ['Aarjav', 'Patriya'];
 
@@ -166,7 +162,6 @@ export function HeroSection({ fxEnabled }: HeroSectionProps) {
             <div className="flex flex-wrap items-center gap-7">
               <MagneticLink
                 href="#projects"
-                fxEnabled={fxEnabled}
                 className="group inline-flex min-h-[44px] items-center gap-2 border-b border-amber-400 pb-1 font-mono text-sm font-medium text-[#F5F2EB] transition-colors hover:text-amber-300"
               >
                 <span>Explore Selected Work</span>
@@ -178,7 +173,6 @@ export function HeroSection({ fxEnabled }: HeroSectionProps) {
 
               <MagneticLink
                 href="#contact"
-                fxEnabled={fxEnabled}
                 className="group inline-flex min-h-[44px] items-center gap-2 border-b border-white/25 pb-1 font-mono text-sm font-medium text-[#B8B3A8] transition-colors hover:border-amber-400 hover:text-[#F5F2EB]"
               >
                 <span>Get in Touch</span>

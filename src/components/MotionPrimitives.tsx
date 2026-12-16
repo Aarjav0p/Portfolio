@@ -20,17 +20,13 @@ import {
   useState,
 } from 'react';
 
-interface FxProps {
-  fxEnabled: boolean;
-}
-
 const POINTER_SPRING = { stiffness: 210, damping: 30, mass: 0.55 };
 const MAGNET_SPRING = { stiffness: 340, damping: 24, mass: 0.42 };
 
 /**
  * Viewport-wide molten amber pointer spotlight + subtle masked dot matrix on fine pointers.
  */
-export function PointerField({ fxEnabled }: FxProps) {
+export function PointerField() {
   const prefersReduced = useReducedMotion();
   const [finePointer, setFinePointer] = useState(false);
 
@@ -48,7 +44,7 @@ export function PointerField({ fxEnabled }: FxProps) {
   }, []);
 
   useEffect(() => {
-    if (!fxEnabled || prefersReduced || !finePointer) return;
+    if (prefersReduced || !finePointer) return;
 
     const handleMove = (event: PointerEvent) => {
       const { clientX, clientY } = event;
@@ -60,12 +56,12 @@ export function PointerField({ fxEnabled }: FxProps) {
 
     window.addEventListener('pointermove', handleMove, { passive: true });
     return () => window.removeEventListener('pointermove', handleMove);
-  }, [fxEnabled, prefersReduced, finePointer, rawX, rawY]);
+  }, [prefersReduced, finePointer, rawX, rawY]);
 
   const warmGlow = useMotionTemplate`radial-gradient(520px circle at ${smoothX}px ${smoothY}px, rgba(245, 158, 11, 0.11), rgba(251, 113, 133, 0.04) 42%, transparent 74%)`;
   const dotMask = useMotionTemplate`radial-gradient(240px circle at ${smoothX}px ${smoothY}px, rgba(0, 0, 0, 0.9), transparent 82%)`;
 
-  if (!fxEnabled || prefersReduced || !finePointer) {
+  if (prefersReduced || !finePointer) {
     return null;
   }
 
@@ -89,13 +85,13 @@ interface RippleItem {
 /**
  * Click-reactive warm amber shockwave pulse across the viewport.
  */
-export function ClickShockwave({ fxEnabled }: FxProps) {
+export function ClickShockwave() {
   const prefersReduced = useReducedMotion();
   const [ripples, setRipples] = useState<RippleItem[]>([]);
   const seq = useRef(0);
 
   useEffect(() => {
-    if (!fxEnabled || prefersReduced) return;
+    if (prefersReduced) return;
 
     const handleDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
@@ -105,9 +101,9 @@ export function ClickShockwave({ fxEnabled }: FxProps) {
 
     window.addEventListener('pointerdown', handleDown, { passive: true });
     return () => window.removeEventListener('pointerdown', handleDown);
-  }, [fxEnabled, prefersReduced]);
+  }, [prefersReduced]);
 
-  if (!fxEnabled || prefersReduced) return null;
+  if (prefersReduced) return null;
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
@@ -232,13 +228,11 @@ export function ScrollHighlightLine({
 
 type MagneticButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
-  fxEnabled?: boolean;
 };
 
 export function MagneticButton({
   children,
   className = '',
-  fxEnabled = true,
   onMouseMove,
   onMouseLeave,
   ...rest
@@ -252,7 +246,7 @@ export function MagneticButton({
 
   const handleMove = (event: MouseEvent<HTMLButtonElement>) => {
     onMouseMove?.(event);
-    if (!fxEnabled || prefersReduced || !ref.current) return;
+    if (prefersReduced || !ref.current) return;
     const el = ref.current;
     const { clientX, clientY } = event;
     frame.read(() => {
@@ -279,7 +273,7 @@ export function MagneticButton({
       whileHover={prefersReduced ? undefined : { scale: 1.02 }}
       whileTap={prefersReduced ? undefined : { scale: 0.97 }}
       transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-      style={fxEnabled && !prefersReduced ? { x: springX, y: springY } : undefined}
+      style={!prefersReduced ? { x: springX, y: springY } : undefined}
       className={`cursor-pointer ${className}`}
       {...(rest as Record<string, unknown>)}
     >
@@ -290,13 +284,11 @@ export function MagneticButton({
 
 type MagneticLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   children: ReactNode;
-  fxEnabled?: boolean;
 };
 
 export function MagneticLink({
   children,
   className = '',
-  fxEnabled = true,
   onMouseMove,
   onMouseLeave,
   ...rest
@@ -310,7 +302,7 @@ export function MagneticLink({
 
   const handleMove = (event: MouseEvent<HTMLAnchorElement>) => {
     onMouseMove?.(event);
-    if (!fxEnabled || prefersReduced || !ref.current) return;
+    if (prefersReduced || !ref.current) return;
     const el = ref.current;
     const { clientX, clientY } = event;
     frame.read(() => {
@@ -336,7 +328,7 @@ export function MagneticLink({
       whileHover={prefersReduced ? undefined : { scale: 1.02 }}
       whileTap={prefersReduced ? undefined : { scale: 0.97 }}
       transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-      style={fxEnabled && !prefersReduced ? { x: springX, y: springY } : undefined}
+      style={!prefersReduced ? { x: springX, y: springY } : undefined}
       className={`cursor-pointer ${className}`}
       {...(rest as Record<string, unknown>)}
     >

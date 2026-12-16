@@ -5,10 +5,6 @@ import { PROFILE } from '../data/portfolio';
 import { GitHubIcon, LeetCodeIcon, LinkedInIcon } from './BrandIcons';
 import { MagneticButton, MaskedReveal, SectionRule } from './MotionPrimitives';
 
-interface ContactSectionProps {
-  fxEnabled: boolean;
-}
-
 function legacyCopy(text: string): boolean {
   const previousFocus = document.activeElement as HTMLElement | null;
   const field = document.createElement('textarea');
@@ -34,7 +30,7 @@ async function copySafe(text: string): Promise<boolean> {
   }
 }
 
-export function ContactSection({ fxEnabled }: ContactSectionProps) {
+export function ContactSection() {
   const prefersReduced = useReducedMotion();
   const baseId = useId();
 
@@ -210,7 +206,6 @@ export function ContactSection({ fxEnabled }: ContactSectionProps) {
 
             <div className="flex flex-wrap items-center gap-5">
               <MagneticButton
-                fxEnabled={fxEnabled}
                 onClick={handleCopyEmail}
                 aria-label={`Copy email address ${PROFILE.email}`}
                 className="inline-flex min-h-[44px] items-center gap-2 border-b border-amber-400 pb-1 font-mono text-xs font-medium tracking-wider text-amber-300 uppercase transition-colors hover:text-amber-200"
@@ -381,7 +376,6 @@ export function ContactSection({ fxEnabled }: ContactSectionProps) {
                   <div className="flex flex-wrap items-center gap-6 md:col-span-2">
                     <MagneticButton
                       type="submit"
-                      fxEnabled={fxEnabled}
                       className="inline-flex min-h-[44px] items-center gap-2 bg-amber-400 px-6 py-2.5 font-mono text-xs font-semibold tracking-wider text-[#09090B] uppercase transition-colors hover:bg-amber-300"
                     >
                       <Send className="h-3.5 w-3.5" aria-hidden="true" />
@@ -390,7 +384,6 @@ export function ContactSection({ fxEnabled }: ContactSectionProps) {
 
                     <MagneticButton
                       type="button"
-                      fxEnabled={fxEnabled}
                       onClick={handleCopyDraft}
                       className="inline-flex min-h-[44px] items-center gap-2 border-b border-white/25 pb-1 font-mono text-xs tracking-wider text-[#F5F2EB] uppercase transition-colors hover:border-amber-400 hover:text-amber-300"
                     >

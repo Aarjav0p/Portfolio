@@ -3,19 +3,16 @@ import {
   LayoutGroup,
   motion,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useSpring,
 } from 'motion/react';
-import { Menu, Sparkles, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 export type NavSectionId = 'intro' | 'identity' | 'craft' | 'stack' | 'projects' | 'contact';
 
 interface NavbarProps {
   activeSection: NavSectionId;
-  fxEnabled: boolean;
-  onToggleFx: () => void;
 }
 
 const NAV_ITEMS: { id: NavSectionId; num: string; label: string; href: string }[] = [
@@ -27,8 +24,7 @@ const NAV_ITEMS: { id: NavSectionId; num: string; label: string; href: string }[
   { id: 'contact', num: '06', label: 'Contact', href: '#contact' },
 ];
 
-export function Navbar({ activeSection, fxEnabled, onToggleFx }: NavbarProps) {
-  const prefersReduced = useReducedMotion();
+export function Navbar({ activeSection }: NavbarProps) {
   const { scrollY, scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -119,27 +115,7 @@ export function Navbar({ activeSection, fxEnabled, onToggleFx }: NavbarProps) {
           </LayoutGroup>
         </nav>
 
-        <div className="flex items-center gap-3">
-          <motion.button
-            type="button"
-            onClick={onToggleFx}
-            aria-pressed={fxEnabled}
-            aria-label={
-              fxEnabled
-                ? 'Disable reactive pointer and click effects'
-                : 'Enable reactive pointer and click effects'
-            }
-            whileTap={prefersReduced ? undefined : { scale: 0.94 }}
-            className={`flex min-h-[38px] cursor-pointer items-center gap-1.5 border-b px-2 py-1 font-mono text-[11px] tracking-wider uppercase transition-colors ${
-              fxEnabled
-                ? 'border-amber-400/70 text-amber-300 hover:text-amber-200'
-                : 'border-white/15 text-[#8A857C] hover:text-[#F5F2EB]'
-            }`}
-          >
-            <Sparkles className="h-3 w-3" aria-hidden="true" />
-            <span>FX {fxEnabled ? 'ON' : 'OFF'}</span>
-          </motion.button>
-
+        <div className="flex items-center lg:hidden">
           <button
             ref={menuBtnRef}
             type="button"
@@ -147,7 +123,7 @@ export function Navbar({ activeSection, fxEnabled, onToggleFx }: NavbarProps) {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-panel"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center text-[#F5F2EB] transition-colors hover:text-amber-300 lg:hidden"
+            className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center text-[#F5F2EB] transition-colors hover:text-amber-300"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />

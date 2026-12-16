@@ -1,5 +1,4 @@
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
-import { Pause, Play } from 'lucide-react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { useState } from 'react';
 import { MARQUEE_TOKENS, SKILLS, type SkillEntry } from '../data/portfolio';
 import { MaskedReveal, SectionRule } from './MotionPrimitives';
@@ -8,10 +7,8 @@ type StackFilter = 'All' | SkillEntry['group'];
 const FILTERS: StackFilter[] = ['All', 'Languages', 'Backend & Data', 'AI & Tooling'];
 
 export function StackSection() {
-  const prefersReduced = useReducedMotion();
   const [filter, setFilter] = useState<StackFilter>('All');
   const [hoveredName, setHoveredName] = useState<string>(SKILLS[0].name);
-  const [marqueePaused, setMarqueePaused] = useState(false);
 
   const visibleSkills =
     filter === 'All' ? SKILLS : SKILLS.filter((s) => s.group === filter);
@@ -21,43 +18,20 @@ export function StackSection() {
       id="stack"
       className="relative scroll-mt-24 py-20 sm:scroll-mt-28 sm:py-28"
     >
-      {/* Continuous Kinetic Tech Ribbon (with WCAG pause control) */}
-      <div className="mb-16 border-y border-white/10 bg-white/[0.015] py-3.5">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 sm:px-8">
-          <button
-            type="button"
-            onClick={() => setMarqueePaused((p) => !p)}
-            aria-label={marqueePaused ? 'Play stack ticker' : 'Pause stack ticker'}
-            className="flex min-h-[36px] min-w-[36px] shrink-0 cursor-pointer items-center justify-center border border-white/15 text-[#B8B3A8] transition-colors hover:border-amber-400/60 hover:text-amber-300"
-          >
-            {marqueePaused ? (
-              <Play className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-          </button>
-
-          <div
-            className="relative flex-1 overflow-hidden"
-            onMouseEnter={() => setMarqueePaused(true)}
-            onMouseLeave={() => setMarqueePaused(false)}
-          >
-            <div
-              className={`flex w-max items-center gap-8 font-mono text-xs tracking-[0.22em] text-[#8A857C] ${
-                !prefersReduced && !marqueePaused ? 'animate-marquee-slow' : ''
-              }`}
-            >
-              {[...MARQUEE_TOKENS, ...MARQUEE_TOKENS].map((token, i) => (
-                <span key={`${token}-${i}`} className="flex items-center gap-8 whitespace-nowrap">
-                  <span className={i % 3 === 0 ? 'text-[#F5F2EB]' : undefined}>
-                    {token}
-                  </span>
-                  <span aria-hidden="true" className="text-amber-400/60">
-                    /
-                  </span>
+      {/* Continuous Kinetic Tech Ribbon */}
+      <div className="mb-16 overflow-hidden border-y border-white/10 bg-white/[0.015] py-3.5">
+        <div className="mx-auto max-w-6xl overflow-hidden px-4 sm:px-8">
+          <div className="animate-marquee-slow flex w-max items-center gap-8 font-mono text-xs tracking-[0.22em] text-[#8A857C]">
+            {[...MARQUEE_TOKENS, ...MARQUEE_TOKENS].map((token, i) => (
+              <span key={`${token}-${i}`} className="flex items-center gap-8 whitespace-nowrap">
+                <span className={i % 3 === 0 ? 'text-[#F5F2EB]' : undefined}>
+                  {token}
                 </span>
-              ))}
-            </div>
+                <span aria-hidden="true" className="text-amber-400/60">
+                  /
+                </span>
+              </span>
+            ))}
           </div>
         </div>
       </div>
