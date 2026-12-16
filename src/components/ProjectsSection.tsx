@@ -3,7 +3,8 @@ import { ArrowUpRight, ChevronDown, ExternalLink } from 'lucide-react';
 import { useId, useState } from 'react';
 import { PROJECTS, type ProjectCategory } from '../data/portfolio';
 import { GitHubIcon } from './BrandIcons';
-import { MaskedReveal, SectionRule } from './MotionPrimitives';
+import { type BuilderRoleId, DrawnBlock, useCursorSwarm } from './CursorSwarm';
+import { SectionRule } from './MotionPrimitives';
 
 const CATEGORIES: ProjectCategory[] = [
   'All',
@@ -12,9 +13,12 @@ const CATEGORIES: ProjectCategory[] = [
   'Data & ML',
 ];
 
+const PROJECT_BUILDERS: BuilderRoleId[] = ['sys', 'api', 'core', 'arch'];
+
 export function ProjectsSection() {
   const prefersReduced = useReducedMotion();
   const baseId = useId();
+  const swarm = useCursorSwarm();
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All');
   const [expandedId, setExpandedId] = useState<string>(PROJECTS[0].id);
   const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
@@ -32,82 +36,97 @@ export function ProjectsSection() {
       className="relative scroll-mt-24 py-20 sm:scroll-mt-28 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <MaskedReveal>
-            <p className="font-mono text-xs tracking-[0.2em] text-amber-400 uppercase">
-              05 // Selected Work
-            </p>
-            <h2 className="font-display mt-3 text-3xl font-bold text-[#F5F2EB] sm:text-5xl">
-              Systems shipped &amp;{' '}
-              <span className="font-serif-editorial text-amber-300">explored</span>
-            </h2>
-          </MaskedReveal>
-
-          <LayoutGroup id="project-domain-tabs">
-            <div
-              role="tablist"
-              aria-label="Filter projects by domain"
-              className="flex flex-wrap gap-2 border-b border-white/10 pb-1"
-            >
-              {CATEGORIES.map((category) => {
-                const active = selectedCategory === category;
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => {
-                      setSelectedCategory(category);
-                      const firstMatch =
-                        category === 'All'
-                          ? PROJECTS[0]
-                          : PROJECTS.find((p) =>
-                              p.category.includes(
-                                category as Exclude<ProjectCategory, 'All'>,
-                              ),
-                            );
-                      if (firstMatch) setExpandedId(firstMatch.id);
-                    }}
-                    className={`relative min-h-[38px] cursor-pointer px-3 py-1.5 font-mono text-xs transition-colors ${
-                      active
-                        ? 'text-amber-300'
-                        : 'text-[#8A857C] hover:text-[#F5F2EB]'
-                    }`}
-                  >
-                    <span>{category}</span>
-                    {active && (
-                      <motion.span
-                        layoutId="projectTabUnderline"
-                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                        className="absolute inset-x-1 -bottom-[5px] h-[2px] bg-amber-400"
-                      />
-                    )}
-                  </button>
-                );
-              })}
+        <DrawnBlock
+          id="projects-heading"
+          sectionId="projects"
+          builder="arch"
+          actionLabel="drafting index"
+        >
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div>
+              <p className="font-mono text-xs tracking-[0.2em] text-amber-400 uppercase">
+                05 // Selected Work
+              </p>
+              <h2 className="font-display mt-3 text-3xl font-bold text-[#F5F2EB] sm:text-5xl">
+                Systems shipped &amp;{' '}
+                <span className="font-serif-editorial text-amber-300">explored</span>
+              </h2>
             </div>
-          </LayoutGroup>
-        </div>
+
+            <LayoutGroup id="project-domain-tabs">
+              <div
+                role="tablist"
+                aria-label="Filter projects by domain"
+                className="flex flex-wrap gap-2 border-b border-white/10 pb-1"
+              >
+                {CATEGORIES.map((category) => {
+                  const active = selectedCategory === category;
+                  return (
+                    <button
+                      key={category}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={(e) => {
+                        setSelectedCategory(category);
+                        const firstMatch =
+                          category === 'All'
+                            ? PROJECTS[0]
+                            : PROJECTS.find((p) =>
+                                p.category.includes(
+                                  category as Exclude<ProjectCategory, 'All'>,
+                                ),
+                              );
+                        if (firstMatch) setExpandedId(firstMatch.id);
+                        swarm?.nudgeBuilderToElement('arch', e.currentTarget, 'filtering');
+                      }}
+                      className={`relative min-h-[38px] cursor-pointer px-3 py-1.5 font-mono text-xs transition-colors ${
+                        active
+                          ? 'text-amber-300'
+                          : 'text-[#8A857C] hover:text-[#F5F2EB]'
+                      }`}
+                    >
+                      <span>{category}</span>
+                      {active && (
+                        <motion.span
+                          layoutId="projectTabUnderline"
+                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                          className="absolute inset-x-1 -bottom-[5px] h-[2px] bg-amber-400"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </LayoutGroup>
+          </div>
+        </DrawnBlock>
 
         {/* Full-bleed Cardless Project Index with Progressive Inline Architecture Reveal */}
         <div className="mt-12">
           <SectionRule />
           <LayoutGroup id="project-row-wash">
             <div className="divide-y divide-white/10 border-b border-white/10">
-              {filtered.map((project) => {
+              {filtered.map((project, idx) => {
                 const isExpanded = expandedId === project.id;
                 const isHovered = hoveredRowId === project.id;
                 const panelId = `${baseId}-proj-panel-${project.id}`;
                 const btnId = `${baseId}-proj-btn-${project.id}`;
+                const rowBuilder = PROJECT_BUILDERS[idx % PROJECT_BUILDERS.length];
 
                 return (
-                  <article
+                  <DrawnBlock
                     key={project.id}
-                    onMouseEnter={() => setHoveredRowId(project.id)}
-                    onMouseLeave={() => setHoveredRowId(null)}
-                    className="relative py-8 transition-colors sm:py-10"
+                    id={`project-row-${project.id}`}
+                    sectionId="projects"
+                    builder={rowBuilder}
+                    actionLabel={`wiring ${project.title}`}
                   >
+                    <article
+                      onMouseEnter={() => setHoveredRowId(project.id)}
+                      onMouseLeave={() => setHoveredRowId(null)}
+                      className="relative py-8 transition-colors sm:py-10"
+                    >
                     {isHovered && (
                       <motion.div
                         layoutId="projectRowHighlight"
@@ -124,11 +143,12 @@ export function ProjectsSection() {
                         type="button"
                         aria-expanded={isExpanded}
                         aria-controls={panelId}
-                        onClick={() =>
+                        onClick={(e) => {
                           setExpandedId((prev) =>
                             prev === project.id ? '' : project.id,
-                          )
-                        }
+                          );
+                          swarm?.nudgeBuilderToElement(rowBuilder, e.currentTarget, 'inspecting');
+                        }}
                         className="group flex flex-1 cursor-pointer items-start gap-5 text-left sm:items-baseline sm:gap-8"
                       >
                         <span className="font-mono text-sm font-semibold text-amber-400">
@@ -278,7 +298,8 @@ export function ProjectsSection() {
                         </motion.div>
                       )}
                     </AnimatePresence>
-                  </article>
+                    </article>
+                  </DrawnBlock>
                 );
               })}
             </div>

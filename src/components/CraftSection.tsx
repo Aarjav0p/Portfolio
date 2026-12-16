@@ -1,12 +1,15 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Minus, Plus } from 'lucide-react';
 import { useId, useState } from 'react';
 import { CRAFT_DOMAINS } from '../data/portfolio';
-import { MaskedReveal, SectionRule } from './MotionPrimitives';
+import { type BuilderRoleId, DrawnBlock, useCursorSwarm } from './CursorSwarm';
+import { SectionRule } from './MotionPrimitives';
+
+const ROW_BUILDERS: BuilderRoleId[] = ['sys', 'api', 'core'];
 
 export function CraftSection() {
-  const prefersReduced = useReducedMotion();
   const baseId = useId();
+  const swarm = useCursorSwarm();
   const [expandedId, setExpandedId] = useState<string>(CRAFT_DOMAINS[0].index);
 
   return (
@@ -15,20 +18,27 @@ export function CraftSection() {
       className="relative scroll-mt-24 py-20 sm:scroll-mt-28 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <MaskedReveal>
-            <p className="font-mono text-xs tracking-[0.2em] text-amber-400 uppercase">
-              03 // What I Do
+        <DrawnBlock
+          id="craft-heading"
+          sectionId="craft"
+          builder="arch"
+          actionLabel="drafting craft"
+        >
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-mono text-xs tracking-[0.2em] text-amber-400 uppercase">
+                03 // What I Do
+              </p>
+              <h2 className="font-display mt-3 text-3xl font-bold text-[#F5F2EB] sm:text-5xl">
+                Three layers of{' '}
+                <span className="font-serif-editorial text-amber-300">craft</span>
+              </h2>
+            </div>
+            <p className="max-w-sm font-mono text-xs leading-relaxed text-[#8A857C]">
+              Click any discipline row to progressively inspect core engineering principles.
             </p>
-            <h2 className="font-display mt-3 text-3xl font-bold text-[#F5F2EB] sm:text-5xl">
-              Three layers of{' '}
-              <span className="font-serif-editorial text-amber-300">craft</span>
-            </h2>
-          </MaskedReveal>
-          <p className="max-w-sm font-mono text-xs leading-relaxed text-[#8A857C]">
-            Click any discipline row to progressively inspect core engineering principles.
-          </p>
-        </div>
+          </div>
+        </DrawnBlock>
 
         <div className="mt-12">
           <SectionRule />
@@ -37,21 +47,17 @@ export function CraftSection() {
               const isOpen = expandedId === domain.index;
               const panelId = `${baseId}-panel-${domain.index}`;
               const btnId = `${baseId}-btn-${domain.index}`;
+              const rowBuilder = ROW_BUILDERS[idx % ROW_BUILDERS.length];
 
               return (
-                <motion.div
+                <DrawnBlock
                   key={domain.index}
-                  initial={{ opacity: 0, y: prefersReduced ? 0 : 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 'some' }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 220,
-                    damping: 25,
-                    delay: prefersReduced ? 0 : idx * 0.06,
-                  }}
-                  className="group relative py-7 sm:py-9"
+                  id={`craft-row-${domain.index}`}
+                  sectionId="craft"
+                  builder={rowBuilder}
+                  actionLabel={`building ${domain.index}`}
                 >
+                  <div className="group relative py-7 sm:py-9">
                   {/* Hover left accent indicator */}
                   <span
                     aria-hidden="true"
@@ -67,11 +73,12 @@ export function CraftSection() {
                     type="button"
                     aria-expanded={isOpen}
                     aria-controls={panelId}
-                    onClick={() =>
+                    onClick={(e) => {
                       setExpandedId((prev) =>
                         prev === domain.index ? '' : domain.index,
-                      )
-                    }
+                      );
+                      swarm?.nudgeBuilderToElement(rowBuilder, e.currentTarget, 'inspecting');
+                    }}
                     className="flex w-full cursor-pointer items-start justify-between gap-6 pl-4 text-left sm:items-center sm:pl-6"
                   >
                     <div className="grid flex-1 gap-2 sm:grid-cols-[72px_1fr_auto] sm:items-baseline sm:gap-6">
@@ -134,7 +141,8 @@ export function CraftSection() {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </motion.div>
+                  </div>
+                </DrawnBlock>
               );
             })}
           </div>

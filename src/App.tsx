@@ -2,6 +2,7 @@ import { MotionConfig } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { ContactSection } from './components/ContactSection';
 import { CraftSection } from './components/CraftSection';
+import { CursorSwarmProvider } from './components/CursorSwarm';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
 import { IdentitySection } from './components/IdentitySection';
@@ -49,32 +50,34 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-dvh bg-[#09090B] text-[#F5F2EB]">
-        <a href="#main-content" className="skip-link">
-          Skip to main content
-        </a>
+      <CursorSwarmProvider>
+        <div className="relative min-h-dvh bg-[#09090B] text-[#F5F2EB]">
+          <a href="#main-content" className="skip-link">
+            Skip to main content
+          </a>
 
-        <div
-          aria-hidden="true"
-          className="bg-editorial-grid pointer-events-none fixed inset-0 -z-20 opacity-65"
-        />
+          <div
+            aria-hidden="true"
+            className="bg-editorial-grid pointer-events-none fixed inset-0 -z-20 opacity-65"
+          />
 
-        <PointerField />
-        <ClickShockwave />
+          <PointerField />
+          <ClickShockwave />
 
-        <Navbar activeSection={activeSection} />
+          <Navbar activeSection={activeSection} />
 
-        <main id="main-content" tabIndex={-1} className="relative z-20 outline-none">
-          <HeroSection />
-          <IdentitySection />
-          <CraftSection />
-          <StackSection />
-          <ProjectsSection />
-          <ContactSection />
-        </main>
+          <main id="main-content" tabIndex={-1} className="relative z-20 outline-none">
+            <HeroSection />
+            <IdentitySection />
+            <CraftSection />
+            <StackSection />
+            <ProjectsSection />
+            <ContactSection />
+          </main>
 
-        <Footer />
-      </div>
+          <Footer />
+        </div>
+      </CursorSwarmProvider>
     </MotionConfig>
   );
 }

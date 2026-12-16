@@ -3,7 +3,8 @@ import { ArrowUpRight, Check, Copy, Mail, Minus, Plus, Send } from 'lucide-react
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { PROFILE } from '../data/portfolio';
 import { GitHubIcon, LeetCodeIcon, LinkedInIcon } from './BrandIcons';
-import { MagneticButton, MaskedReveal, SectionRule } from './MotionPrimitives';
+import { DrawnBlock, useCursorSwarm } from './CursorSwarm';
+import { MagneticButton, SectionRule } from './MotionPrimitives';
 
 function legacyCopy(text: string): boolean {
   const previousFocus = document.activeElement as HTMLElement | null;
@@ -33,6 +34,7 @@ async function copySafe(text: string): Promise<boolean> {
 export function ContactSection() {
   const prefersReduced = useReducedMotion();
   const baseId = useId();
+  const swarm = useCursorSwarm();
 
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [liveStatus, setLiveStatus] = useState('');
@@ -176,7 +178,12 @@ export function ContactSection() {
       className="relative scroll-mt-24 py-24 sm:scroll-mt-28 sm:py-32"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
-        <MaskedReveal>
+        <DrawnBlock
+          id="contact-heading"
+          sectionId="contact"
+          builder="arch"
+          actionLabel="drafting footer"
+        >
           <p className="font-mono text-xs tracking-[0.2em] text-amber-400 uppercase">
             06 // Contact
           </p>
@@ -187,10 +194,17 @@ export function ContactSection() {
             </span>{' '}
             &amp; new builds.
           </h2>
-        </MaskedReveal>
+        </DrawnBlock>
 
         {/* Oversized Magnetic Email Copy Stage (No Cards) */}
-        <div className="mt-12 border-y border-white/10 py-8 sm:py-10">
+        <DrawnBlock
+          id="contact-email"
+          sectionId="contact"
+          builder="sys"
+          actionLabel="placing email"
+          className="mt-12"
+        >
+          <div className="border-y border-white/10 py-8 sm:py-10">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="min-w-0">
               <p className="font-mono text-xs tracking-wider text-[#8A857C] uppercase">
@@ -228,7 +242,10 @@ export function ContactSection() {
                 type="button"
                 aria-expanded={composerOpen}
                 aria-controls={`${baseId}-composer`}
-                onClick={() => setComposerOpen((prev) => !prev)}
+                onClick={(e) => {
+                  setComposerOpen((prev) => !prev);
+                  swarm?.nudgeBuilderToElement('sys', e.currentTarget, 'composing');
+                }}
                 className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 border-b border-white/25 pb-1 font-mono text-xs font-medium tracking-wider text-[#F5F2EB] uppercase transition-colors hover:border-amber-400 hover:text-amber-300"
               >
                 {composerOpen ? (
@@ -400,9 +417,16 @@ export function ContactSection() {
             )}
           </AnimatePresence>
         </div>
+        </DrawnBlock>
 
         {/* Hairline Social & Coding Directory Rows (No Cards) */}
-        <div className="mt-12">
+        <DrawnBlock
+          id="contact-directory"
+          sectionId="contact"
+          builder="api"
+          actionLabel="linking profiles"
+          className="mt-12"
+        >
           <SectionRule />
           <ul className="divide-y divide-white/10 border-b border-white/10">
             {directoryLinks.map((item, idx) => (
@@ -440,7 +464,7 @@ export function ContactSection() {
               </motion.li>
             ))}
           </ul>
-        </div>
+        </DrawnBlock>
       </div>
     </section>
   );
