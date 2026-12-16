@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif;
+  --font-serif-accent: "Instrument Serif", Georgia, serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #09090b;
+  --color-ink: #f5f2eb;
+  --color-stone-warm: #b8b3a8;
+  --color-amber-signal: #f59e0b;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-canvas: #09090b;
+  --ink-primary: #f5f2eb;
+  --ink-secondary: #b8b3a8;
+  --ink-muted: #8a857c;
+  --accent-amber: #f59e0b;
+  --scrollbar-track: #09090b;
+  --scrollbar-thumb: #27272a;
+  accent-color: #f59e0b;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  scrollbar-gutter: stable;
+}
+
+/* Accessible skip link */
+.skip-link {
+  position: fixed;
+  inset-block-start: -100%;
+  inset-inline-start: 1rem;
+  z-index: 1000;
+  padding: 0.65rem 1.1rem;
+  background: #18181b;
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: inset-block-start 160ms ease;
+}
+
+.skip-link:focus {
+  inset-block-start: 1rem;
+}
+
+/* High-contrast focus ring */
+:where(a, button, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #f59e0b;
+  outline-offset: 4px;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif-accent);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* Subtle architectural noise & grid texture (purely ambient) */
+.bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, rgba(245, 242, 235, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 242, 235, 0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.bg-fine-dots {
+  background-image: radial-gradient(rgba(245, 158, 11, 0.28) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-marquee-slow {
+    animation: marqueeScroll 32s linear infinite;
+  }
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Visually hidden utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
