@@ -404,53 +404,56 @@ export function CursorSwarmProvider({ children }: { children: ReactNode }) {
       roamingRolesRef.current[role] = false;
       stopRoleAnimation(role);
 
-      let rect = target.element.getBoundingClientRect();
-      const initStartX = clampAxis(rect.left + 2, 12, window.innerWidth - 26);
-      const initStartY = clampAxis(rect.top + 2, 64, window.innerHeight - 36);
+      const flyStartX = cursorCoords[role].x.get();
+      const flyStartY = cursorCoords[role].y.get();
+      const flipThreshold = window.innerWidth - 190;
+      let localFlipped = flyStartX > flipThreshold;
+      updateFlipForX(role, flyStartX);
 
       setCursorLabels((prev) => ({ ...prev, [role]: target.actionLabel }));
       setBuildingRoles((prev) => ({ ...prev, [role]: true }));
 
-      // 1. Fly to the target's top-left corner
-      await flyCursorTo(role, initStartX, initStartY, 0.34);
-      if (!mountedRef.current || buildTokenRef.current !== runSession) {
-        target.progress.jump(1);
-        target.onFinishDraw();
-        return;
-      }
-
-      // Re-measure right before dragging so scroll positions are exact
-      frame.read(() => {
-        rect = target.element.getBoundingClientRect();
+      // 1. Fly to the target's live top-left corner (tracks scroll continuously on each frame)
+      const flyCtrl = animate(0, 1, {
+        duration: 0.34,
+        ease: [0.22, 1, 0.36, 1],
+        onUpdate: (t) => {
+          const r = target.element.getBoundingClientRect();
+          const goalX = clampAxis(r.left + 2, 12, window.innerWidth - 26);
+          const goalY = clampAxis(r.top + 2, 64, window.innerHeight - 36);
+          const curX = flyStartX + (goalX - flyStartX) * t;
+          const curY = flyStartY + (goalY - flyStartY) * t;
+          cursorCoords[role].x.set(curX);
+          cursorCoords[role].y.set(curY);
+          const nextFlip = curX > flipThreshold;
+          if (nextFlip !== localFlipped) {
+            localFlipped = nextFlip;
+            updateFlipForX(role, curX);
+          }
+        },
       });
-      await waitMs(20);
+      animControlsRef.current[role] = flyCtrl;
+
+      await Promise.race([flyCtrl.finished, waitMs(520)]);
       if (!mountedRef.current || buildTokenRef.current !== runSession) {
         target.progress.jump(1);
         target.onFinishDraw();
         return;
       }
-
-      const dragStartX = clampAxis(rect.left, 12, window.innerWidth - 28);
-      const dragStartY = clampAxis(rect.top, 64, window.innerHeight - 38);
-      const dragEndX = clampAxis(rect.right, dragStartX + 44, window.innerWidth - 18);
-      const dragEndY = clampAxis(rect.bottom, dragStartY + 26, window.innerHeight - 24);
-      const deltaX = dragEndX - dragStartX;
-      const deltaY = dragEndY - dragStartY;
-      const flipThreshold = window.innerWidth - 190;
-      let localFlipped = dragStartX > flipThreshold;
-      updateFlipForX(role, dragStartX);
 
       target.progress.jump(0);
       target.onStartDraw();
 
-      // 2. Drag diagonally to opposite corner in lockstep with `target.progress`
+      // 2. Drag diagonally to the live scrolled opposite corner in lockstep with `target.progress`
       const dragCtrl = animate(target.progress, 1, {
         duration: 0.95,
         ease: [0.32, 0.08, 0.24, 1],
         onUpdate: (p) => {
-          const curX = dragStartX + deltaX * p;
+          const r = target.element.getBoundingClientRect();
+          const curX = clampAxis(r.left + r.width * p, 12, window.innerWidth - 18);
+          const curY = clampAxis(r.top + r.height * p, 64, window.innerHeight - 22);
           cursorCoords[role].x.set(curX);
-          cursorCoords[role].y.set(dragStartY + deltaY * p);
+          cursorCoords[role].y.set(curY);
           const nextFlip = curX > flipThreshold;
           if (nextFlip !== localFlipped) {
             localFlipped = nextFlip;
@@ -464,7 +467,7 @@ export function CursorSwarmProvider({ children }: { children: ReactNode }) {
       target.progress.jump(1);
       target.onFinishDraw();
     },
-    [stopRoleAnimation, flyCursorTo, updateFlipForX],
+    [stopRoleAnimation, updateFlipForX],
   );
 
   const processBuildQueue = useCallback(async () => {
@@ -560,13 +563,14 @@ export function CursorSwarmProvider({ children }: { children: ReactNode }) {
       }
       if (
         builtSectionsRef.current.has(sectionId) ||
-        activeSectionRef.current === sectionId ||
-        queuedSectionsRef.current.includes(sectionId)
+        activeSectionRef.current === sectionId
       ) {
         return;
       }
 
-      queuedSectionsRef.current.push(sectionId);
+      if (!queuedSectionsRef.current.includes(sectionId)) {
+        queuedSectionsRef.current.push(sectionId);
+      }
 
       // If the currently building section scrolled mostly off-screen and the new section is prominently visible,
       // abort the off-screen build via token bump so the single queue loop immediately moves to the visible section.
