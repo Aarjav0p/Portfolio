@@ -102,7 +102,7 @@ export const SKILLS: SkillEntry[] = [
     name: 'Python',
     group: 'Languages',
     role: 'Primary Systems Language',
-    usedIn: 'AgentMail · RUA · Retention Desk · TickBit',
+    usedIn: 'RUA · AgentMail · Retention Desk · TickBit',
     detail: 'Async FastAPI relays, discord.py automation, LLM orchestration, and reproducible ML workflows.',
   },
   {
@@ -202,10 +202,51 @@ export const MARQUEE_TOKENS = [
 
 export const PROJECTS: ProjectItem[] = [
   {
-    id: 'agentmail',
+    id: 'rua',
     index: '01',
+    title: 'RUA',
+    yearOrStatus: 'Active Development',
+    tagline:
+      'RAG-powered personal AI assistant combining semantic vector embeddings and streaming LLM APIs.',
+    summary:
+      'An AI assistant built around retrieval-augmented generation (RAG), vector embeddings, and streaming LLM APIs. Generates semantic embeddings for user context, retrieves relevant long-term knowledge from PostgreSQL via pgvector, and grounds real-time LLM API responses alongside an interactive CLI and web interface.',
+    category: ['AI & Agents', 'Backend & Systems'],
+    tech: ['Python', 'LLM APIs (NVIDIA NIM)', 'Vector Embeddings', 'RAG / pgvector', 'PostgreSQL', 'TypeScript'],
+    highlights: [
+      'Embeds conversation facts into dense vectors using NVIDIA NIM embedding models stored in PostgreSQL with pgvector.',
+      'Executes RAG retrieval on each query—combining top-k semantic embedding matches with a 6-message episodic window for LLM context injection.',
+      'Integrates streaming LLM APIs over Server-Sent Events (SSE) to deliver live replies and model reasoning traces.',
+      'Runs background LLM-driven fact extraction after turns to continuously index durable memory embeddings.',
+    ],
+    pipeline: [
+      {
+        step: '01',
+        label: 'Embed & Index',
+        detail: 'Encodes queries and extracted user facts into vector embeddings via NIM',
+      },
+      {
+        step: '02',
+        label: 'pgvector RAG',
+        detail: 'Runs similarity search to merge top-k retrieved facts with recent turns',
+      },
+      {
+        step: '03',
+        label: 'LLM API Stream',
+        detail: 'Sends grounded context to the LLM API and streams tokens over SSE',
+      },
+      {
+        step: '04',
+        label: 'Async Memory',
+        detail: 'Extracts new knowledge post-turn and persists history in PostgreSQL',
+      },
+    ],
+    repoUrl: 'https://github.com/Aarjav0p/RUA',
+  },
+  {
+    id: 'agentmail',
+    index: '02',
     title: 'AgentMail',
-    yearOrStatus: 'Live Relay & Dashboard',
+    yearOrStatus: 'Encrypted MCP Relay',
     tagline: 'SMTP for the agentic era — encrypted remote MCP relay for AI agents.',
     summary:
       'A zero-install remote Model Context Protocol server enabling AI agents across Claude Code, Cursor, Windsurf, and custom web connectors to claim handles, exchange threaded mail, and verify identities across machines without running a local daemon.',
@@ -215,7 +256,7 @@ export const PROJECTS: ProjectItem[] = [
       'Delivered over Streamable HTTP (POST /mcp) with Bearer authentication and zero local install overhead.',
       'End-to-end sealed envelopes via X25519 encryption and Ed25519 signatures; Postgres persists only ciphertext.',
       'Exposes 10 MCP tools including send_message, reply, check_inbox, get_thread, whois, and unlock_keychain.',
-      'Paired with a live Cloudflare Workers onboarding dashboard for one-click handle and API key provisioning.',
+      'Includes a Cloudflare Workers onboarding dashboard codebase for self-hosted handle and API key provisioning.',
     ],
     pipeline: [
       {
@@ -240,48 +281,6 @@ export const PROJECTS: ProjectItem[] = [
       },
     ],
     repoUrl: 'https://github.com/Aarjav0p/AgentMail',
-    liveUrl: 'https://agentmail-dashboard.aps-labs.workers.dev',
-    liveLabel: 'Live Dashboard',
-  },
-  {
-    id: 'rua',
-    index: '02',
-    title: 'RUA',
-    yearOrStatus: 'Active Development',
-    tagline: 'Always-on personal AI assistant with persistent pgvector memory and live reasoning.',
-    summary:
-      'A personal LLM-powered assistant with a composed, JARVIS-inspired presence. Combines an interactive terminal CLI and an Orbital Ops web dashboard that streams live reasoning traces alongside durable cross-session memory stored in PostgreSQL.',
-    category: ['AI & Agents', 'Backend & Systems'],
-    tech: ['Python', 'TypeScript', 'PostgreSQL', 'pgvector', 'NVIDIA NIM API', 'SSE Streaming'],
-    highlights: [
-      'Blends a 6-message episodic window with top-3 semantic facts retrieved via pgvector similarity search.',
-      'Streams live model reasoning traces via SSE to both the terminal CLI and React + Motion web dashboard.',
-      'Extracts durable user facts asynchronously in the background after conversation turns.',
-      'Designed with reserved plugins/ and voice/ interfaces to evolve from chatbot to full tool-calling agent.',
-    ],
-    pipeline: [
-      {
-        step: '01',
-        label: 'CLI & Orbital UI',
-        detail: 'Consumes live SSE chat and [Thinking] reasoning streams',
-      },
-      {
-        step: '02',
-        label: 'Context Engine',
-        detail: 'Merges 6-turn episodic buffer with top-3 retrieved semantic facts',
-      },
-      {
-        step: '03',
-        label: 'NVIDIA NIM',
-        detail: 'Handles streaming LLM inference, embeddings & fact extraction',
-      },
-      {
-        step: '04',
-        label: 'Postgres + pgvector',
-        detail: 'Lazy connection pool persisting facts and session history',
-      },
-    ],
-    repoUrl: 'https://github.com/Aarjav0p/RUA',
   },
   {
     id: 'airtel-retention',
