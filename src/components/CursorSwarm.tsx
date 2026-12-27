@@ -194,6 +194,40 @@ export function CursorSwarmProvider({ children }: { children: ReactNode }) {
     api: false,
     core: false,
   });
+  const flippedRolesRef = useRef<Record<BuilderRoleId, boolean>>({
+    arch: false,
+    sys: false,
+    api: false,
+    core: false,
+  });
+  const roamStateRef = useRef<
+    Record<
+      BuilderRoleId,
+      {
+        vx: number;
+        vy: number;
+        targetX: number;
+        targetY: number;
+        phaseX: number;
+        phaseY: number;
+        freqX: number;
+        freqY: number;
+        elapsed: number;
+        scatterLeft: number;
+        wanderTimer: number;
+        labelFlip: boolean;
+        cruiseSpeed: number;
+      }
+    >
+  >({
+    arch: { vx: 0, vy: 0, targetX: 160, targetY: 180, phaseX: 0.4, phaseY: 1.9, freqX: 0.58, freqY: 0.43, elapsed: 0, scatterLeft: 0, wanderTimer: 0, labelFlip: false, cruiseSpeed: 76 },
+    sys: { vx: 0, vy: 0, targetX: 960, targetY: 220, phaseX: 2.1, phaseY: 0.7, freqX: 0.52, freqY: 0.61, elapsed: 0, scatterLeft: 0, wanderTimer: 0, labelFlip: true, cruiseSpeed: 82 },
+    api: { vx: 0, vy: 0, targetX: 220, targetY: 540, phaseX: 4.0, phaseY: 3.1, freqX: 0.64, freqY: 0.49, elapsed: 0, scatterLeft: 0, wanderTimer: 0, labelFlip: false, cruiseSpeed: 72 },
+    core: { vx: 0, vy: 0, targetX: 920, targetY: 520, phaseX: 1.2, phaseY: 4.6, freqX: 0.47, freqY: 0.56, elapsed: 0, scatterLeft: 0, wanderTimer: 0, labelFlip: true, cruiseSpeed: 86 },
+  });
+  const roamRafRef = useRef<number | null>(null);
+  const roamLastTimeRef = useRef<number>(0);
+  const roamSessionRef = useRef<number>(0);
   const animControlsRef = useRef<
     Record<BuilderRoleId, { stop: () => void } | null>
   >({
@@ -257,10 +291,16 @@ export function CursorSwarmProvider({ children }: { children: ReactNode }) {
 
   const updateFlipForX = useCallback((role: BuilderRoleId, xVal: number) => {
     if (!mountedRef.current) return;
-    const shouldFlip = xVal > window.innerWidth - 185;
-    setFlippedBadges((prev) =>
-      prev[role] === shouldFlip ? prev : { ...prev, [role]: shouldFlip },
-    );
+    const prevFlip = flippedRolesRef.current[role];
+    const shouldFlip = prevFlip
+      ? xVal > window.innerWidth - 208
+      : xVal > window.innerWidth - 180;
+    if (shouldFlip !== prevFlip) {
+      flippedRolesRef.current[role] = shouldFlip;
+      setFlippedBadges((prev) =>
+        prev[role] === shouldFlip ? prev : { ...prev, [role]: shouldFlip },
+      );
+    }
   }, []);
 
   /**
@@ -298,69 +338,173 @@ export function CursorSwarmProvider({ children }: { children: ReactNode }) {
     [stopRoleAnimation, updateFlipForX],
   );
 
+  const pickRoamTarget = useCallback(
+    (role: BuilderRoleId, preferHomeQuadrant: boolean) => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const minX = Math.max(24, w * 0.08);
+      const maxX = Math.max(minX + 40, w * 0.9);
+      const minY = Math.max(76, h * 0.11);
+      const maxY = Math.max(minY + 40, h * 0.87);
+
+      const profile = BUILDERS.find((b) => b.id === role) ?? BUILDERS[0];
+      // Bias mostly toward the role's own region, occasionally gliding across the whole canvas
+      const useHome = preferHomeQuadrant || Math.random() < 0.6;
+      const rawX = useHome
+        ? profile.homeXRatio * w + (Math.random() - 0.5) * w * 0.34
+        : minX + Math.random() * (maxX - minX);
+      const rawY = useHome
+        ? profile.homeYRatio * h + (Math.random() - 0.5) * h * 0.34
+        : minY + Math.random() * (maxY - minY);
+
+      return {
+        x: clampAxis(rawX, minX, maxX),
+        y: clampAxis(rawY, minY, maxY),
+      };
+    },
+    [],
+  );
+
+  const stopRoamLoop = useCallback(() => {
+    if (roamRafRef.current !== null) {
+      window.cancelAnimationFrame(roamRafRef.current);
+      roamRafRef.current = null;
+    }
+    roamLastTimeRef.current = 0;
+  }, []);
+
+  const ensureRoamLoop = useCallback(() => {
+    if (roamRafRef.current !== null) return;
+
+    const tick = (now: number) => {
+      if (!mountedRef.current || prefersReduced) {
+        stopRoamLoop();
+        return;
+      }
+
+      const prevTime = roamLastTimeRef.current || now;
+      roamLastTimeRef.current = now;
+      const dt = Math.min(Math.max((now - prevTime) / 1000, 0.001), 0.05);
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const minX = 18;
+      const maxX = Math.max(minX + 20, w - 26);
+      const minY = 68;
+      const maxY = Math.max(minY + 20, h - 28);
+      const activeRoles: BuilderRoleId[] = ['arch', 'sys', 'api', 'core'];
+      let anyRoaming = false;
+
+      for (const role of activeRoles) {
+        if (!roamingRolesRef.current[role]) continue;
+        anyRoaming = true;
+
+        const state = roamStateRef.current[role];
+        state.elapsed += dt;
+        state.wanderTimer -= dt;
+        if (state.scatterLeft > 0) {
+          state.scatterLeft = Math.max(0, state.scatterLeft - dt);
+        }
+
+        const x = cursorCoords[role].x.get();
+        const y = cursorCoords[role].y.get();
+        const dx = state.targetX - x;
+        const dy = state.targetY - y;
+        const dist = Math.hypot(dx, dy);
+
+        // Retarget BEFORE arriving so velocity curves continuously without stopping
+        if (dist < 95 || state.wanderTimer <= 0) {
+          const next = pickRoamTarget(role, false);
+          state.targetX = next.x;
+          state.targetY = next.y;
+          state.wanderTimer = 3.2 + Math.random() * 2.2;
+          state.cruiseSpeed = 68 + Math.random() * 26;
+          state.labelFlip = !state.labelFlip;
+          const nextLabel = state.labelFlip ? 'hovering' : 'roaming';
+          setCursorLabels((prev) =>
+            prev[role] === nextLabel ? prev : { ...prev, [role]: nextLabel },
+          );
+        }
+
+        // Smooth initial scatter speed that decays gracefully into calm continuous cruise
+        const scatterBlend = Math.min(state.scatterLeft / 1.1, 1);
+        const speed = state.cruiseSpeed + scatterBlend * 135;
+
+        const ndx = state.targetX - x;
+        const ndy = state.targetY - y;
+        const ndist = Math.max(Math.hypot(ndx, ndy), 1);
+
+        // Gentle dual-frequency orbital curl so trajectories arc organically
+        const swirlX = Math.sin(state.elapsed * state.freqX + state.phaseX) * 28;
+        const swirlY = Math.cos(state.elapsed * state.freqY + state.phaseY) * 24;
+
+        let desiredVx = (ndx / ndist) * speed + swirlX;
+        let desiredVy = (ndy / ndist) * speed + swirlY;
+
+        // Soft edge repulsion keeps cursors curving away from borders instead of hitting walls
+        const edgePad = 64;
+        if (x < minX + edgePad) desiredVx += (minX + edgePad - x) * 1.4;
+        if (x > maxX - edgePad) desiredVx -= (x - (maxX - edgePad)) * 1.4;
+        if (y < minY + edgePad) desiredVy += (minY + edgePad - y) * 1.4;
+        if (y > maxY - edgePad) desiredVy -= (y - (maxY - edgePad)) * 1.4;
+
+        // Frame-rate independent exponential velocity smoothing
+        const steer = 1 - Math.exp(-(2.2 + scatterBlend * 1.6) * dt);
+        state.vx += (desiredVx - state.vx) * steer;
+        state.vy += (desiredVy - state.vy) * steer;
+
+        const nx = clampAxis(x + state.vx * dt, minX, maxX);
+        const ny = clampAxis(y + state.vy * dt, minY, maxY);
+
+        cursorCoords[role].x.set(nx);
+        cursorCoords[role].y.set(ny);
+        updateFlipForX(role, nx);
+      }
+
+      if (anyRoaming && buildTokenRef.current === roamSessionRef.current) {
+        roamRafRef.current = window.requestAnimationFrame(tick);
+      } else {
+        stopRoamLoop();
+      }
+    };
+
+    roamRafRef.current = window.requestAnimationFrame(tick);
+  }, [prefersReduced, pickRoamTarget, stopRoamLoop, updateFlipForX]);
+
   const startFreeRoam = useCallback(
     (role: BuilderRoleId, runSession: number) => {
       if (prefersReduced || !mountedRef.current || buildTokenRef.current !== runSession) {
         return;
       }
+
+      stopRoleAnimation(role);
+      roamSessionRef.current = runSession;
       roamingRolesRef.current[role] = true;
       setBuildingRoles((prev) => ({ ...prev, [role]: false }));
 
-      const profile = BUILDERS.find((b) => b.id === role) ?? BUILDERS[0];
+      const state = roamStateRef.current[role];
+      const next = pickRoamTarget(role, true);
+      state.targetX = next.x;
+      state.targetY = next.y;
+      state.wanderTimer = 2.8 + Math.random() * 1.6;
+      state.scatterLeft = 1.1;
+      state.cruiseSpeed = 68 + Math.random() * 24;
 
-      const roamLoop = async (stepIndex: number) => {
-        if (
-          !mountedRef.current ||
-          !roamingRolesRef.current[role] ||
-          buildTokenRef.current !== runSession
-        ) {
-          return;
-        }
+      // Seed initial velocity gently outward toward home quadrant so handoff from build feels seamless
+      const dx = next.x - cursorCoords[role].x.get();
+      const dy = next.y - cursorCoords[role].y.get();
+      const dist = Math.max(Math.hypot(dx, dy), 1);
+      state.vx = (dx / dist) * 105;
+      state.vy = (dy / dist) * 105;
 
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        const spreadX =
-          stepIndex === 0
-            ? profile.homeXRatio * w + (Math.random() - 0.5) * (w * 0.12)
-            : (0.1 + Math.random() * 0.8) * w;
-        const spreadY =
-          stepIndex === 0
-            ? profile.homeYRatio * h + (Math.random() - 0.5) * (h * 0.12)
-            : (0.14 + Math.random() * 0.74) * h;
+      state.labelFlip = false;
+      setCursorLabels((prev) =>
+        prev[role] === 'roaming' ? prev : { ...prev, [role]: 'roaming' },
+      );
 
-        setCursorLabels((prev) => ({
-          ...prev,
-          [role]: stepIndex % 2 === 0 ? 'roaming' : 'hovering',
-        }));
-
-        await flyCursorTo(
-          role,
-          spreadX,
-          spreadY,
-          stepIndex === 0 ? 0.78 : 2.0 + Math.random() * 0.9,
-        );
-
-        if (
-          !mountedRef.current ||
-          !roamingRolesRef.current[role] ||
-          buildTokenRef.current !== runSession
-        ) {
-          return;
-        }
-
-        await waitMs(150 + Math.random() * 240);
-        if (
-          mountedRef.current &&
-          roamingRolesRef.current[role] &&
-          buildTokenRef.current === runSession
-        ) {
-          void roamLoop(stepIndex + 1);
-        }
-      };
-
-      void roamLoop(0);
+      ensureRoamLoop();
     },
-    [prefersReduced, flyCursorTo],
+    [prefersReduced, stopRoleAnimation, pickRoamTarget, ensureRoamLoop],
   );
 
   const registerTarget = useCallback((target: TargetRegistration) => {
@@ -700,6 +844,7 @@ export function CursorSwarmProvider({ children }: { children: ReactNode }) {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScrollOrJump);
       observer?.disconnect();
+      stopRoamLoop();
       activeSectionRef.current = null;
       queueRunningRef.current = false;
       queuedSectionsRef.current = [];
@@ -708,17 +853,20 @@ export function CursorSwarmProvider({ children }: { children: ReactNode }) {
         stopRoleAnimation(role);
       });
     };
-  }, [prefersReduced, enqueueSectionBuild, completeSectionImmediately, stopRoleAnimation]);
+  }, [prefersReduced, enqueueSectionBuild, completeSectionImmediately, stopRoamLoop, stopRoleAnimation]);
 
-  // Keep roaming cursors inside viewport on resize
+  // Keep roaming cursors and their wander targets inside viewport on resize
   useEffect(() => {
     if (prefersReduced) return;
     const handleResize = () => {
       BUILDERS.forEach((b) => {
-        const nx = clampAxis(cursorCoords[b.id].x.get(), 12, window.innerWidth - 22);
-        const ny = clampAxis(cursorCoords[b.id].y.get(), 64, window.innerHeight - 24);
+        const nx = clampAxis(cursorCoords[b.id].x.get(), 18, Math.max(38, window.innerWidth - 26));
+        const ny = clampAxis(cursorCoords[b.id].y.get(), 68, Math.max(88, window.innerHeight - 28));
         cursorCoords[b.id].x.set(nx);
         cursorCoords[b.id].y.set(ny);
+        const st = roamStateRef.current[b.id];
+        st.targetX = clampAxis(st.targetX, 24, Math.max(64, window.innerWidth - 36));
+        st.targetY = clampAxis(st.targetY, 76, Math.max(116, window.innerHeight - 36));
         updateFlipForX(b.id, nx);
       });
     };
