@@ -9,7 +9,11 @@ const ROW_BUILDERS: BuilderRoleId[] = ['sys', 'api', 'core'];
 
 export function CraftSection() {
   const baseId = useId();
-  const [expandedId, setExpandedId] = useState<string>(CRAFT_DOMAINS[0].index);
+  const [expandedId, setExpandedId] = useState<string>(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+      ? ''
+      : CRAFT_DOMAINS[0].index,
+  );
 
   return (
     <section

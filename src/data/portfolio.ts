@@ -44,7 +44,7 @@ export const PROFILE = {
   role: 'Backend & AI Systems Developer',
   location: 'Jaipur, Rajasthan, India',
   education: 'B.Tech. in Artificial Intelligence & Data Science',
-  semester: '2nd Year · 4th Semester',
+  semester: '2nd Year',
   status: 'Learning Backend Development & System Design',
   email: 'aarjavpatriya74@gmail.com',
   githubUrl: 'https://github.com/Aarjav0p',

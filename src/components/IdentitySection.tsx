@@ -4,8 +4,8 @@ import { ScrollHighlightLine, SectionRule } from './MotionPrimitives';
 
 export function IdentitySection() {
   const specs = [
-    { label: 'Degree', value: 'B.Tech. AI & Data Science' },
-    { label: 'Standing', value: '2nd Year · 4th Semester' },
+    { label: 'Degree', value: 'B.Tech. Artificial Intelligence & Data Science' },
+    { label: 'Standing', value: '2nd Year' },
     { label: 'Engineering Focus', value: 'Backend & System Design' },
     { label: 'Based In', value: 'Jaipur, Rajasthan, India' },
   ];

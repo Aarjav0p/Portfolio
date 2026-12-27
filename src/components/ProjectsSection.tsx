@@ -19,7 +19,11 @@ export function ProjectsSection() {
   const prefersReduced = useReducedMotion();
   const baseId = useId();
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All');
-  const [expandedId, setExpandedId] = useState<string>(PROJECTS[0].id);
+  const [expandedId, setExpandedId] = useState<string>(() =>
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+      ? ''
+      : PROJECTS[0].id,
+  );
   const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
 
   const filtered =

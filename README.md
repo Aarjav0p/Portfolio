@@ -6,7 +6,7 @@
 
 ## About Me
 
-I’m **Aarjav Patriya**, a second-year B.Tech. student in **Artificial Intelligence & Data Science** (4th semester) based in Jaipur, India, focused on learning **backend development and system design**.
+I’m **Aarjav Patriya**, a second-year B.Tech. student in **Artificial Intelligence & Data Science** based in Jaipur, India, focused on learning **backend development and system design**.
 
 My core interest sits beneath the surface—how services communicate, how relational schemas stay consistent under failure, and how clean boundaries keep complex systems reliable. I primarily build with **Python**, **MySQL**, and **C++**, alongside **FastAPI**, **PostgreSQL / pgvector**, and applied **LLM / RAG** pipelines.
 

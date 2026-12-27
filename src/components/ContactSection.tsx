@@ -146,19 +146,19 @@ export function ContactSection() {
       external: false,
     },
     {
-      label: 'GitHub',
-      handle: `github.com/${PROFILE.handle}`,
-      href: PROFILE.githubUrl,
-      note: 'Repositories & source',
-      icon: <GitHubIcon className="h-4 w-4 text-[#F5F2EB]" />,
-      external: true,
-    },
-    {
       label: 'LinkedIn',
       handle: 'linkedin.com/in/aarjavpatriya',
       href: PROFILE.linkedinUrl,
       note: 'Experience & network',
       icon: <LinkedInIcon className="h-4 w-4 text-[#F5F2EB]" />,
+      external: true,
+    },
+    {
+      label: 'GitHub',
+      handle: `github.com/${PROFILE.handle}`,
+      href: PROFILE.githubUrl,
+      note: 'Repositories & source',
+      icon: <GitHubIcon className="h-4 w-4 text-[#F5F2EB]" />,
       external: true,
     },
     {

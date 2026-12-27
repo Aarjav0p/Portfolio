@@ -3,11 +3,12 @@ import {
   LayoutGroup,
   motion,
   useMotionValueEvent,
+  useReducedMotion,
   useScroll,
   useSpring,
 } from 'motion/react';
 import { Menu, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { type MouseEvent, useEffect, useRef, useState } from 'react';
 
 export type NavSectionId = 'intro' | 'identity' | 'craft' | 'stack' | 'projects' | 'contact';
 
@@ -25,6 +26,7 @@ const NAV_ITEMS: { id: NavSectionId; num: string; label: string; href: string }[
 ];
 
 export function Navbar({ activeSection }: NavbarProps) {
+  const prefersReduced = useReducedMotion();
   const { scrollY, scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -53,6 +55,24 @@ export function Navbar({ activeSection }: NavbarProps) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [mobileOpen]);
+
+  const handleMobileNavigate = (
+    event: MouseEvent<HTMLAnchorElement>,
+    item: (typeof NAV_ITEMS)[number],
+  ) => {
+    event.preventDefault();
+    setMobileOpen(false);
+    const behavior: ScrollBehavior = prefersReduced ? 'auto' : 'smooth';
+    // Defer scrolling slightly so collapsing the drawer doesn't cancel anchor scroll on mobile browsers
+    window.setTimeout(() => {
+      if (item.id === 'intro') {
+        window.scrollTo({ top: 0, behavior });
+      } else {
+        document.getElementById(item.id)?.scrollIntoView({ behavior, block: 'start' });
+      }
+      window.history.replaceState(null, '', item.href);
+    }, 60);
+  };
 
   return (
     <header
@@ -153,7 +173,7 @@ export function Navbar({ activeSection }: NavbarProps) {
                   <li key={item.id}>
                     <a
                       href={item.href}
-                      onClick={() => setMobileOpen(false)}
+                      onClick={(event) => handleMobileNavigate(event, item)}
                       aria-current={active ? 'location' : undefined}
                       className={`flex min-h-[46px] cursor-pointer items-center justify-between py-2.5 font-mono text-sm ${
                         active ? 'text-amber-300' : 'text-[#B8B3A8] hover:text-[#F5F2EB]'
