@@ -3,7 +3,7 @@ import { ArrowUpRight, ChevronDown, ExternalLink } from 'lucide-react';
 import { useId, useState } from 'react';
 import { PROJECTS, type ProjectCategory } from '../data/portfolio';
 import { GitHubIcon } from './BrandIcons';
-import { type BuilderRoleId, DrawnBlock, useCursorSwarm } from './CursorSwarm';
+import { type BuilderRoleId, DrawnBlock } from './CursorSwarm';
 import { SectionRule } from './MotionPrimitives';
 
 const CATEGORIES: ProjectCategory[] = [
@@ -18,7 +18,6 @@ const PROJECT_BUILDERS: BuilderRoleId[] = ['sys', 'api', 'core', 'arch'];
 export function ProjectsSection() {
   const prefersReduced = useReducedMotion();
   const baseId = useId();
-  const swarm = useCursorSwarm();
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All');
   const [expandedId, setExpandedId] = useState<string>(PROJECTS[0].id);
   const [hoveredRowId, setHoveredRowId] = useState<string | null>(null);
@@ -67,7 +66,7 @@ export function ProjectsSection() {
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      onClick={(e) => {
+                      onClick={() => {
                         setSelectedCategory(category);
                         const firstMatch =
                           category === 'All'
@@ -78,7 +77,6 @@ export function ProjectsSection() {
                                 ),
                               );
                         if (firstMatch) setExpandedId(firstMatch.id);
-                        swarm?.nudgeBuilderToElement('arch', e.currentTarget, 'filtering');
                       }}
                       className={`relative min-h-[38px] cursor-pointer px-3 py-1.5 font-mono text-xs transition-colors ${
                         active
@@ -143,11 +141,10 @@ export function ProjectsSection() {
                         type="button"
                         aria-expanded={isExpanded}
                         aria-controls={panelId}
-                        onClick={(e) => {
+                        onClick={() => {
                           setExpandedId((prev) =>
                             prev === project.id ? '' : project.id,
                           );
-                          swarm?.nudgeBuilderToElement(rowBuilder, e.currentTarget, 'inspecting');
                         }}
                         className="group flex flex-1 cursor-pointer items-start gap-5 text-left sm:items-baseline sm:gap-8"
                       >

@@ -3,7 +3,7 @@ import { ArrowUpRight, Check, Copy, Mail, Minus, Plus, Send } from 'lucide-react
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { PROFILE } from '../data/portfolio';
 import { GitHubIcon, LeetCodeIcon, LinkedInIcon } from './BrandIcons';
-import { DrawnBlock, useCursorSwarm } from './CursorSwarm';
+import { DrawnBlock } from './CursorSwarm';
 import { MagneticButton, SectionRule } from './MotionPrimitives';
 
 function legacyCopy(text: string): boolean {
@@ -34,7 +34,6 @@ async function copySafe(text: string): Promise<boolean> {
 export function ContactSection() {
   const prefersReduced = useReducedMotion();
   const baseId = useId();
-  const swarm = useCursorSwarm();
 
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [liveStatus, setLiveStatus] = useState('');
@@ -242,9 +241,8 @@ export function ContactSection() {
                 type="button"
                 aria-expanded={composerOpen}
                 aria-controls={`${baseId}-composer`}
-                onClick={(e) => {
+                onClick={() => {
                   setComposerOpen((prev) => !prev);
-                  swarm?.nudgeBuilderToElement('sys', e.currentTarget, 'composing');
                 }}
                 className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 border-b border-white/25 pb-1 font-mono text-xs font-medium tracking-wider text-[#F5F2EB] uppercase transition-colors hover:border-amber-400 hover:text-amber-300"
               >

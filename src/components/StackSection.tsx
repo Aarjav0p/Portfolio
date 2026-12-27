@@ -1,14 +1,13 @@
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { useState } from 'react';
 import { MARQUEE_TOKENS, SKILLS, type SkillEntry } from '../data/portfolio';
-import { DrawnBlock, useCursorSwarm } from './CursorSwarm';
+import { DrawnBlock } from './CursorSwarm';
 import { SectionRule } from './MotionPrimitives';
 
 type StackFilter = 'All' | SkillEntry['group'];
 const FILTERS: StackFilter[] = ['All', 'Languages', 'Backend & Data', 'AI & Tooling'];
 
 export function StackSection() {
-  const swarm = useCursorSwarm();
   const [filter, setFilter] = useState<StackFilter>('All');
   const [hoveredName, setHoveredName] = useState<string>(SKILLS[0].name);
 
@@ -77,14 +76,13 @@ export function StackSection() {
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      onClick={(e) => {
+                      onClick={() => {
                         setFilter(item);
                         const nextFirst =
                           item === 'All'
                             ? SKILLS[0]
                             : SKILLS.find((s) => s.group === item);
                         if (nextFirst) setHoveredName(nextFirst.name);
-                        swarm?.nudgeBuilderToElement('arch', e.currentTarget, 'filtering');
                       }}
                       className={`relative min-h-[38px] cursor-pointer px-3 py-1.5 font-mono text-xs transition-colors ${
                         active ? 'text-amber-300' : 'text-[#8A857C] hover:text-[#F5F2EB]'

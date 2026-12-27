@@ -2,14 +2,13 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Minus, Plus } from 'lucide-react';
 import { useId, useState } from 'react';
 import { CRAFT_DOMAINS } from '../data/portfolio';
-import { type BuilderRoleId, DrawnBlock, useCursorSwarm } from './CursorSwarm';
+import { type BuilderRoleId, DrawnBlock } from './CursorSwarm';
 import { SectionRule } from './MotionPrimitives';
 
 const ROW_BUILDERS: BuilderRoleId[] = ['sys', 'api', 'core'];
 
 export function CraftSection() {
   const baseId = useId();
-  const swarm = useCursorSwarm();
   const [expandedId, setExpandedId] = useState<string>(CRAFT_DOMAINS[0].index);
 
   return (
@@ -73,11 +72,10 @@ export function CraftSection() {
                     type="button"
                     aria-expanded={isOpen}
                     aria-controls={panelId}
-                    onClick={(e) => {
+                    onClick={() => {
                       setExpandedId((prev) =>
                         prev === domain.index ? '' : domain.index,
                       );
-                      swarm?.nudgeBuilderToElement(rowBuilder, e.currentTarget, 'inspecting');
                     }}
                     className="flex w-full cursor-pointer items-start justify-between gap-6 pl-4 text-left sm:items-center sm:pl-6"
                   >
