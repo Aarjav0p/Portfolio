@@ -5,7 +5,7 @@ import {
   useScroll,
   useTransform,
 } from 'motion/react';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, FileText } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { PROFILE } from '../data/portfolio';
 import { GitHubIcon, LeetCodeIcon, LinkedInIcon } from './BrandIcons';
@@ -170,6 +170,20 @@ export function HeroSection() {
                 <span>Get in Touch</span>
                 <ArrowUpRight
                   className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </MagneticLink>
+
+              <MagneticLink
+                href={PROFILE.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex min-h-[44px] items-center gap-2 border-b border-white/25 pb-1 font-mono text-sm font-medium text-[#B8B3A8] transition-colors hover:border-amber-400 hover:text-amber-300"
+              >
+                <FileText className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                <span>Resume</span>
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   aria-hidden="true"
                 />
               </MagneticLink>

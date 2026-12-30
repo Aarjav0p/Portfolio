@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Check, Copy, Mail, Minus, Plus, Send } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, FileText, Mail, Minus, Plus, Send } from 'lucide-react';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { PROFILE } from '../data/portfolio';
 import { GitHubIcon, LeetCodeIcon, LinkedInIcon } from './BrandIcons';
@@ -167,6 +167,14 @@ export function ContactSection() {
       href: PROFILE.leetcodeUrl,
       note: 'C++ & Python DSA',
       icon: <LeetCodeIcon className="h-4 w-4" />,
+      external: true,
+    },
+    {
+      label: 'Resume',
+      handle: 'Aarjav Patriya · PDF',
+      href: PROFILE.resumeUrl,
+      note: 'Open in browser',
+      icon: <FileText className="h-4 w-4 text-amber-400" aria-hidden="true" />,
       external: true,
     },
   ];

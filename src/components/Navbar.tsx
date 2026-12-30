@@ -7,8 +7,9 @@ import {
   useScroll,
   useSpring,
 } from 'motion/react';
-import { Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { type MouseEvent, useEffect, useRef, useState } from 'react';
+import { PROFILE } from '../data/portfolio';
 
 export type NavSectionId = 'intro' | 'identity' | 'craft' | 'stack' | 'projects' | 'contact';
 
@@ -133,6 +134,19 @@ export function Navbar({ activeSection }: NavbarProps) {
               })}
             </ul>
           </LayoutGroup>
+
+          <a
+            href={PROFILE.resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group ml-3 flex min-h-[40px] cursor-pointer items-center gap-1 border-l border-white/15 pl-5 font-mono text-xs font-medium text-amber-300 transition-colors hover:text-amber-200"
+          >
+            <span>Resume</span>
+            <ArrowUpRight
+              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
+          </a>
         </nav>
 
         <div className="flex items-center lg:hidden">
@@ -188,6 +202,18 @@ export function Navbar({ activeSection }: NavbarProps) {
                   </li>
                 );
               })}
+              <li>
+                <a
+                  href={PROFILE.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-[46px] cursor-pointer items-center justify-between py-2.5 font-mono text-sm font-medium text-amber-300 hover:text-amber-200"
+                >
+                  <span>Resume (PDF)</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </li>
             </ul>
           </motion.nav>
         )}

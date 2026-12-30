@@ -50,6 +50,7 @@ export const PROFILE = {
   githubUrl: 'https://github.com/Aarjav0p',
   linkedinUrl: 'https://www.linkedin.com/in/aarjavpatriya/',
   leetcodeUrl: 'https://leetcode.com/u/Aarjav0p/',
+  resumeUrl: '/resume.pdf',
   narrativeChunks: [
     'I am Aarjav Patriya, a second-year B.Tech. Artificial Intelligence & Data Science student based in Jaipur, India.',
     'My core engineering interest lives beneath the surface—in backend development, relational data modeling, and system design.',
